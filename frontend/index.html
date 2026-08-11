@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#e2531d" />
+    <title>Otto - 앱 배포 관리</title>
+    <script>
+      // FOUC 방지: 렌더 전에 저장된 테마(dark)면 즉시 클래스 적용
+      try {
+        var t = JSON.parse(localStorage.getItem('otto-theme'))?.state?.theme
+        if (t === 'dark') document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

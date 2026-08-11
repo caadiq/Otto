@@ -1,0 +1,26 @@
+services:
+  otto-backend:
+    build: ./backend
+    container_name: otto-backend
+    # env_file은 compose가 값의 $를 변수로 보간해 bcrypt 해시를 망가뜨린다.
+    # .env를 읽기전용 마운트하고 앱(dotenv)이 직접 읽게 하여 값을 그대로 유지한다.
+    volumes:
+      - ./backend/.env:/app/.env:ro
+    networks: [app, db]
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+
+  otto-frontend:
+    build: ./frontend
+    container_name: otto-frontend
+    networks: [app]
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+
+networks:
+  app:
+    external: true
+  db:
+    external: true

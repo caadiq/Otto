@@ -1,0 +1,250 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400..600&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+@import 'tailwindcss';
+
+/* 클래스 기반 다크모드(.dark 토글) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── 디자인 토큰 (시맨틱) ───────────────────────────── */
+:root {
+  --bg: #f3f4f6;
+  --bg-2: #e8eaee;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --border: #e5e7eb;
+  --border-strong: #d2d6dd;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --accent: #e2531d;
+  --accent-soft: #fdeae1;
+  --accent-fg: #fffaf7;
+  --good: #0e9e73;
+  --warn: #b4761a;
+  --danger: #d23f2a;
+  --shadow: 0 1px 2px rgba(15, 18, 25, 0.04), 0 8px 24px -12px rgba(15, 18, 25, 0.16);
+  --dot: rgba(15, 18, 25, 0.045);
+}
+
+.dark {
+  --bg: #121316;
+  --bg-2: #17191d;
+  --surface: #1b1d21;
+  --surface-2: #22252a;
+  --border: #2c2f35;
+  --border-strong: #3c4047;
+  --ink: #eef0f3;
+  --muted: #9aa0ab;
+  --accent: #ff6a3c;
+  --accent-soft: #3a241b;
+  --accent-fg: #1a0e07;
+  --good: #34c08f;
+  --warn: #d99b3f;
+  --danger: #ef6a50;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 12px 30px -14px rgba(0, 0, 0, 0.6);
+  --dot: rgba(255, 255, 255, 0.05);
+}
+
+/* Tailwind 유틸로 노출 (bg-surface, text-ink, border-border, bg-accent …) */
+@theme inline {
+  --font-display: 'Bricolage Grotesque', 'Pretendard', sans-serif;
+  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-border: var(--border);
+  --color-borderstrong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accentsoft: var(--accent-soft);
+  --color-accentfg: var(--accent-fg);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+}
+
+/* ── 베이스 ─────────────────────────────────────────── */
+* {
+  border-color: var(--border);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--ink);
+  /* 도트 그리드 텍스처로 공간감 */
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.35s ease, color 0.2s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* 클릭 가능한 요소는 포인터 커서(브라우저 기본 button은 default라 누락됨) */
+button,
+[role='button'],
+label[for],
+summary,
+select {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* 얇은 커스텀 스크롤바 */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 99px;
+  border: 3px solid var(--bg);
+}
+
+/* ── 재사용 컴포넌트 클래스 ─────────────────────────── */
+.otto-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.otto-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.8rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.otto-input::placeholder { color: var(--muted); opacity: 0.7; }
+.otto-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-radius: 0.65rem;
+  font-weight: 600;
+  transition: filter 0.15s, transform 0.05s;
+}
+.btn-accent:hover { filter: brightness(1.07); }
+.btn-accent:active { transform: translateY(1px); }
+.btn-accent:disabled { opacity: 0.5; filter: none; }
+
+.btn-ghost {
+  color: var(--muted);
+  border-radius: 0.65rem;
+  transition: color 0.15s, background 0.15s;
+}
+.btn-ghost:hover { color: var(--ink); background: var(--surface-2); }
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border-radius: 0.65rem;
+  font-weight: 600;
+  transition: filter 0.15s, transform 0.05s;
+}
+.btn-danger:hover { filter: brightness(1.07); }
+.btn-danger:active { transform: translateY(1px); }
+.btn-danger:disabled { opacity: 0.5; filter: none; }
+
+.chip-mono {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: -0.01em;
+}
+
+/* ── 모션 ───────────────────────────────────────────── */
+@keyframes otto-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: otto-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 모달 enter/exit는 framer-motion(AnimatePresence)이 담당 */
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+}
+
+/* ── OTA 신호 송출 링 (브랜드 마크) ─────────────────── */
+.broadcast { position: relative; }
+.broadcast::before,
+.broadcast::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 13px;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+  animation: bcast 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.broadcast::after { animation-delay: 1.4s; }
+@keyframes bcast {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+/* 최신 릴리스 LIVE 펄스 노드 (노드는 이미 absolute이므로 position 재지정 금지) */
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid var(--accent);
+  animation: livepulse 2s ease-out infinite;
+}
+@keyframes livepulse {
+  0% { transform: scale(0.6); opacity: 0.7; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .broadcast::before, .broadcast::after, .live-dot::after { animation: none; }
+}
+
+/* ── 사이드바 네비 ──────────────────────────────────── */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.7rem;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--ink); }
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* 가로 스크롤 숨김(모바일 앱 칩) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

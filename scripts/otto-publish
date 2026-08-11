@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+#
+# otto-publish — Flutter 앱을 빌드해서 Otto(인앱 OTA)에 발행한다.
+#   빌드번호 자동 +1 → arm64 릴리스 빌드 → /api/publish 업로드(토큰).
+#   서버가 APK의 packageId로 앱을 식별(없으면 자동 등록).
+#
+# 사용법:  앱(Flutter 프로젝트) 폴더에서
+#   otto-publish "변경사항"
+#   otto-publish -m "강제 업데이트 변경사항"        # mandatory
+#   otto-publish -v 1.1.0 "버전이름도 변경"          # versionName 지정
+#
+# 사전:  export OTTO_TOKEN=…   (서버 .env의 PUBLISH_TOKEN과 같은 값)
+#
+set -euo pipefail
+
+OTTO_URL="${OTTO_URL:-https://otto.caadiq.co.kr}"
+TOKEN="${OTTO_TOKEN:-}"
+MANDATORY=false
+SET_VERSION=""
+
+usage() { echo "사용법: otto-publish [-m] [-v versionName] \"변경사항\""; exit 1; }
+
+while getopts "mv:h" opt; do
+  case "$opt" in
+    m) MANDATORY=true ;;
+    v) SET_VERSION="$OPTARG" ;;
+    *) usage ;;
+  esac
+done
+shift $((OPTIND - 1))
+CHANGELOG="${1:-}"
+
+# ── 사전 점검 ─────────────────────────────────────────
+if [ -z "$TOKEN" ]; then
+  echo "✗ OTTO_TOKEN 환경변수가 없습니다."
+  echo "  ~/.bashrc 등에  export OTTO_TOKEN=…  (서버 .env의 PUBLISH_TOKEN 값) 추가하세요."
+  exit 1
+fi
+if [ ! -f pubspec.yaml ]; then
+  echo "✗ pubspec.yaml이 없습니다. Flutter 프로젝트 폴더에서 실행하세요."
+  exit 1
+fi
+command -v flutter >/dev/null || { echo "✗ flutter가 설치돼 있지 않습니다."; exit 1; }
+
+# ── 버전 올리기 (빌드번호 +1) ─────────────────────────
+ORIG_LINE=$(grep -E '^version:' pubspec.yaml | head -1)
+CUR=$(echo "$ORIG_LINE" | sed -E 's/^version:[[:space:]]*//')
+NAME="${CUR%%+*}"
+if [[ "$CUR" == *+* ]]; then BUILD="${CUR##*+}"; else BUILD=0; fi
+NEWBUILD=$((BUILD + 1))
+[ -n "$SET_VERSION" ] && NAME="$SET_VERSION"
+NEWVER="${NAME}+${NEWBUILD}"
+
+echo "▶ ${CUR} → ${NEWVER}  빌드 중…"
+sed -i -E "s/^version:.*/version: ${NEWVER}/" pubspec.yaml
+
+# 빌드 실패 시 pubspec 원복
+restore_pubspec() { sed -i -E "s/^version:.*/${ORIG_LINE}/" pubspec.yaml; }
+
+BUILD_LOG=$(mktemp)
+if ! flutter build apk --release --split-per-abi --target-platform android-arm64 >"$BUILD_LOG" 2>&1; then
+  echo "✗ 빌드 실패:"; tail -n 15 "$BUILD_LOG"; rm -f "$BUILD_LOG"
+  restore_pubspec
+  exit 1
+fi
+rm -f "$BUILD_LOG"
+
+APK="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+[ -f "$APK" ] || { echo "✗ arm64 APK를 찾을 수 없습니다: $APK"; exit 1; }
+
+# ── 업로드 ────────────────────────────────────────────
+echo "▶ Otto 업로드…"
+RESP=$(curl -s -w $'\n%{http_code}' -X POST "$OTTO_URL/api/publish" \
+  -H "X-Publish-Token: $TOKEN" \
+  -F "apk=@${APK};type=application/vnd.android.package-archive" \
+  -F "changelog=${CHANGELOG}" \
+  -F "mandatory=${MANDATORY}")
+HTTP=$(echo "$RESP" | tail -n1)
+BODY=$(echo "$RESP" | sed '$d')
+
+if [ "$HTTP" != "201" ]; then
+  echo "✗ 업로드 실패 (HTTP $HTTP): $BODY"
+  exit 1
+fi
+
+VCODE=$(echo "$BODY" | grep -o '"versionCode":[0-9]*' | head -1 | cut -d: -f2)
+VNAME=$(echo "$BODY" | grep -o '"versionName":"[^"]*"' | head -1 | cut -d'"' -f4)
+APPID=$(echo "$BODY" | grep -o '"appId":"[^"]*"' | head -1 | cut -d'"' -f4)
+
+echo "✓ 배포 완료: ${APPID}  v${VNAME} · code ${VCODE}"
+echo "  폰에서 앱을 켜면 업데이트가 뜹니다."

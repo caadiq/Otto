@@ -1,0 +1,15 @@
+# docker-compose.standalone.yml 이 쓰는 리버스 프록시 설정입니다.
+# 프론트엔드가 API를 상대경로(/api)로 호출하므로, 같은 오리진에서 두 서비스를 합쳐줍니다.
+#
+# HTTPS·도메인으로 운영하려면 아래 :80 을 도메인으로 바꾸세요.
+# Caddy가 Let's Encrypt 인증서를 자동 발급합니다. (README "HTTPS로 운영하기" 참고)
+
+:80 {
+	handle /api/* {
+		reverse_proxy otto-backend:3000
+	}
+
+	handle {
+		reverse_proxy otto-frontend:5173
+	}
+}
