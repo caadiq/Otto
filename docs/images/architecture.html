@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+/*
+ * Otto 시스템 구조도 — 관리 콘솔의 디자인 토큰을 그대로 사용한다.
+ * 값이 바뀌면 frontend/src/index.css 의 :root 와 다시 맞출 것.
+ */
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --surface-2:#f3f4f6;
+  --border:#e5e7eb; --border-strong:#d2d6dd;
+  --ink:#16181d; --ink-2:#3d424c; --muted:#6b7280; --faint:#9aa1ac;
+  --accent:#e2531d; --accent-soft:#fdeae1; --accent-fg:#fffaf7;
+  --good:#0e9e73;
+  --dot:rgba(15,18,25,.05);
+  --sh:0 1px 2px rgba(15,18,25,.04);
+  --sh2:0 10px 26px -14px rgba(15,18,25,.20);
+  --font-display:'Bricolage Grotesque','Pretendard',sans-serif;
+  --font-sans:'Pretendard',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:var(--font-sans); color:var(--ink); background:var(--bg);
+  background-image:radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size:18px 18px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{width:1240px;padding:44px 44px 40px}
+
+/* ── 제목 ───────────────────────────── */
+.head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.mark{
+  width:46px;height:46px;border-radius:13px;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  box-shadow:0 0 0 4px var(--accent-soft), var(--sh2);
+}
+.title{font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.title em{font-style:normal;color:var(--accent)}
+.sub{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.headline{margin-bottom:26px}
+
+/* ── 레인 ───────────────────────────── */
+.lane{display:grid;grid-template-columns:158px 1fr;gap:22px;align-items:start}
+.lane-label{padding-top:8px;text-align:right}
+.lane-label .t{font-family:var(--font-display);font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.lane-label .s{font-size:11.5px;color:var(--faint);margin-top:3px;line-height:1.45}
+.grid{display:grid;gap:14px}
+
+/* ── 카드 ───────────────────────────── */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:15px 16px;display:flex;gap:13px;align-items:flex-start;box-shadow:var(--sh);
+}
+.ic{
+  width:38px;height:38px;border-radius:10px;background:var(--surface-2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.ic img{width:23px;height:23px;display:block}
+.n{font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.d{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.6}
+.d b{color:var(--ink-2);font-weight:600}
+.mono{font-family:var(--font-mono);font-size:11.5px}
+
+/* 태그 */
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{
+  font-family:var(--font-mono);font-size:10.5px;color:var(--muted);
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:6px;padding:2.5px 6px;line-height:1.3;
+}
+.tag.on{background:var(--accent-soft);border-color:#f7cdb9;color:#a83a10}
+
+/* ── 프록시 바 ──────────────────────── */
+.proxy{
+  background:var(--ink);border-radius:14px;padding:15px 18px;
+  display:flex;gap:13px;align-items:center;box-shadow:var(--sh2);
+}
+.proxy .ic{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14)}
+.pn{font-size:14.5px;font-weight:600;color:#fff;letter-spacing:-.01em}
+.pd{font-size:12.5px;color:rgba(255,255,255,.62);margin-top:4px;line-height:1.55}
+.proxy .split{margin-left:auto;display:flex;gap:7px;flex:0 0 auto}
+.proxy .split span{
+  font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,.85);
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);
+  border-radius:7px;padding:5px 9px;white-space:nowrap;
+}
+
+/* ── 화살표 ─────────────────────────── */
+.arrows{display:grid;padding:9px 0}
+.a{position:relative;height:26px}
+.a::before{
+  content:"";position:absolute;left:50%;top:0;width:1.5px;height:19px;
+  background:var(--border-strong);transform:translateX(-50%);
+}
+.a::after{
+  content:"";position:absolute;left:50%;top:16px;
+  border-left:4.5px solid transparent;border-right:4.5px solid transparent;
+  border-top:6px solid var(--border-strong);transform:translateX(-50%);
+}
+.a .lbl{
+  position:absolute;left:50%;top:3px;transform:translateX(10px);
+  font-family:var(--font-mono);font-size:10.5px;color:var(--faint);white-space:nowrap;
+}
+.hr{height:1px;background:var(--border);margin:19px 0 19px 180px}
+
+/* 백엔드 → 두 저장소로 갈라지는 버스 */
+.bus{position:relative;padding:2px 0 0}
+.bus-lbl{
+  position:absolute;top:25px;transform:translateX(9px);
+  font-family:var(--font-mono);font-size:10.5px;color:var(--faint);white-space:nowrap;
+}
+
+/* ── 흐름 스트립 ────────────────────── */
+.flow{
+  margin-top:30px;background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:19px 22px 21px;box-shadow:var(--sh);
+}
+.flow-h{display:flex;align-items:baseline;gap:9px;margin-bottom:15px}
+.flow-h .t{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.01em}
+.flow-h .s{font-size:11.5px;color:var(--faint)}
+.steps{display:flex;align-items:stretch;gap:0}
+.step{flex:1;position:relative;padding-right:17px}
+.step:last-child{padding-right:0}
+.step::after{
+  content:"";position:absolute;right:6px;top:16px;
+  border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;
+  border-left:6px solid var(--border-strong);
+}
+.step:last-child::after{display:none}
+.step .num{
+  font-family:var(--font-mono);font-size:10px;color:var(--accent);
+  background:var(--accent-soft);border-radius:5px;
+  width:19px;height:19px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:7px;font-weight:500;
+}
+.step .st{font-size:12.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.step .sd{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+/* ── 각주 ───────────────────────────── */
+.foot{
+  margin-top:17px;display:flex;gap:9px;align-items:flex-start;
+  font-size:11.5px;color:var(--muted);line-height:1.6;
+}
+.foot .k{
+  font-family:var(--font-mono);font-size:10px;color:var(--muted);
+  border:1px solid var(--border-strong);border-radius:5px;padding:2px 6px;flex:0 0 auto;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="headline">
+    <div class="head">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px">
+          <path d="M12 19V6M6 12l6-6 6 6"/>
+        </svg>
+      </div>
+      <div>
+        <div class="title">Otto — <em>시스템 구조도</em></div>
+        <div class="sub">셀프호스팅 Flutter 앱 OTA 배포 플랫폼 · 앱이 서버를 확인해 새 버전을 스스로 내려받아 설치합니다</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 클라이언트 -->
+  <div class="lane">
+    <div class="lane-label">
+      <div class="t">클라이언트</div>
+      <div class="s">서버에 접근하는 주체</div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr">
+      <div class="card">
+        <div class="ic"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSIjM0ZCNkQzIj48cGF0aCBkPSJNMTIuMyA2NC4yTDc2LjMgMGgzOS40TDMyLjEgODMuNnpNNzYuMyAxMjhoMzkuNEw4MS42IDkzLjlsMzQuMS0zNC44SDc2LjNMNDIuMiA5My41eiIvPjwvZz48cGF0aCBmaWxsPSIjMjdBQUNEIiBkPSJNODEuNiA5My45bC0yMC0yMC0xOS40IDE5LjYgMTkuNCAxOS42eiIvPjxwYXRoIGZpbGw9IiMxOTU5OUEiIGQ9Ik0xMTUuNyAxMjhMODEuNiA5My45bC0yMCAxOS4yTDc2LjMgMTI4eiIvPjxsaW5lYXJHcmFkaWVudCBpZD0iZmx1dHRlci1vcmlnaW5hbC1hIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjU5LjM2NSIgeTE9IjExNi4zNiIgeDI9Ijg2LjgyNSIgeTI9Ijk5LjM5OSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI0ZTk0Ii8+PHN0b3Agb2Zmc2V0PSIuNjMiIHN0b3AtY29sb3I9IiMxYTU0OTciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxOTVhOWIiLz48L2xpbmVhckdyYWRpZW50PjxwYXRoIGZpbGw9InVybCgjZmx1dHRlci1vcmlnaW5hbC1hKSIgZD0iTTYxLjYgMTEzLjFsMzAuOC04LjQtMTAuOC0xMC44eiIvPjwvc3ZnPg==" style="width:23px;height:23px" alt="flutter"></div>
+        <div>
+          <div class="n">Flutter 앱 (Android)</div>
+          <div class="d">실행할 때 자기 <b>versionCode</b>로 새 버전을 확인하고,<br>있으면 받아 <b>스스로 설치</b></div>
+          <div class="tags"><span class="tag">ota_update</span><span class="tag">sha256 검증</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ic"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDg3ZWE0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSIjNjFEQUZCIj48Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIxMS40Ii8+PHBhdGggZD0iTTEwNy4zIDQ1LjJjLTIuMi0uOC00LjUtMS42LTYuOS0yLjMuNi0yLjQgMS4xLTQuOCAxLjUtNy4xIDIuMS0xMy4yLS4yLTIyLjUtNi42LTI2LjEtMS45LTEuMS00LTEuNi02LjQtMS42LTcgMC0xNS45IDUuMi0yNC45IDEzLjktOS04LjctMTcuOS0xMy45LTI0LjktMTMuOS0yLjQgMC00LjUuNS02LjQgMS42LTYuNCAzLjctOC43IDEzLTYuNiAyNi4xLjQgMi4zLjkgNC43IDEuNSA3LjEtMi40LjctNC43IDEuNC02LjkgMi4zQzguMiA1MCAxLjQgNTYuNiAxLjQgNjRzNi45IDE0IDE5LjMgMTguOGMyLjIuOCA0LjUgMS42IDYuOSAyLjMtLjYgMi40LTEuMSA0LjgtMS41IDcuMS0yLjEgMTMuMi4yIDIyLjUgNi42IDI2LjEgMS45IDEuMSA0IDEuNiA2LjQgMS42IDcuMSAwIDE2LTUuMiAyNC45LTEzLjkgOSA4LjcgMTcuOSAxMy45IDI0LjkgMTMuOSAyLjQgMCA0LjUtLjUgNi40LTEuNiA2LjQtMy43IDguNy0xMyA2LjYtMjYuMS0uNC0yLjMtLjktNC43LTEuNS03LjEgMi40LS43IDQuNy0xLjQgNi45LTIuMyAxMi41LTQuOCAxOS4zLTExLjQgMTkuMy0xOC44cy02LjgtMTQtMTkuMy0xOC44ek05Mi41IDE0LjdjNC4xIDIuNCA1LjUgOS44IDMuOCAyMC4zLS4zIDIuMS0uOCA0LjMtMS40IDYuNi01LjItMS4yLTEwLjctMi0xNi41LTIuNS0zLjQtNC44LTYuOS05LjEtMTAuNC0xMyA3LjQtNy4zIDE0LjktMTIuMyAyMS0xMi4zIDEuMyAwIDIuNS4zIDMuNS45ek04MS4zIDc0Yy0xLjggMy4yLTMuOSA2LjQtNi4xIDkuNi0zLjcuMy03LjQuNC0xMS4yLjQtMy45IDAtNy42LS4xLTExLjItLjQtMi4yLTMuMi00LjItNi40LTYtOS42LTEuOS0zLjMtMy43LTYuNy01LjMtMTAgMS42LTMuMyAzLjQtNi43IDUuMy0xMCAxLjgtMy4yIDMuOS02LjQgNi4xLTkuNiAzLjctLjMgNy40LS40IDExLjItLjQgMy45IDAgNy42LjEgMTEuMi40IDIuMiAzLjIgNC4yIDYuNCA2IDkuNiAxLjkgMy4zIDMuNyA2LjcgNS4zIDEwLTEuNyAzLjMtMy40IDYuNi01LjMgMTB6bTguMy0zLjNjMS41IDMuNSAyLjcgNi45IDMuOCAxMC4zLTMuNC44LTcgMS40LTEwLjggMS45IDEuMi0xLjkgMi41LTMuOSAzLjYtNiAxLjItMi4xIDIuMy00LjIgMy40LTYuMnpNNjQgOTcuOGMtMi40LTIuNi00LjctNS40LTYuOS04LjMgMi4zLjEgNC42LjIgNi45LjIgMi4zIDAgNC42LS4xIDYuOS0uMi0yLjIgMi45LTQuNSA1LjctNi45IDguM3ptLTE4LjYtMTVjLTMuOC0uNS03LjQtMS4xLTEwLjgtMS45IDEuMS0zLjMgMi4zLTYuOCAzLjgtMTAuMyAxLjEgMiAyLjIgNC4xIDMuNCA2LjEgMS4yIDIuMiAyLjQgNC4xIDMuNiA2LjF6bS03LTI1LjVjLTEuNS0zLjUtMi43LTYuOS0zLjgtMTAuMyAzLjQtLjggNy0xLjQgMTAuOC0xLjktMS4yIDEuOS0yLjUgMy45LTMuNiA2LTEuMiAyLjEtMi4zIDQuMi0zLjQgNi4yek02NCAzMC4yYzIuNCAyLjYgNC43IDUuNCA2LjkgOC4zLTIuMy0uMS00LjYtLjItNi45LS4yLTIuMyAwLTQuNi4xLTYuOS4yIDIuMi0yLjkgNC41LTUuNyA2LjktOC4zem0yMi4yIDIxbC0zLjYtNmMzLjguNSA3LjQgMS4xIDEwLjggMS45LTEuMSAzLjMtMi4zIDYuOC0zLjggMTAuMy0xLjEtMi4xLTIuMi00LjItMy40LTYuMnpNMzEuNyAzNWMtMS43LTEwLjUtLjMtMTcuOSAzLjgtMjAuMyAxLS42IDIuMi0uOSAzLjUtLjkgNiAwIDEzLjUgNC45IDIxIDEyLjMtMy41IDMuOC03IDguMi0xMC40IDEzLTUuOC41LTExLjMgMS40LTE2LjUgMi41LS42LTIuMy0xLTQuNS0xLjQtNi42ek03IDY0YzAtNC43IDUuNy05LjcgMTUuNy0xMy40IDItLjggNC4yLTEuNSA2LjQtMi4xIDEuNiA1IDMuNiAxMC4zIDYgMTUuNi0yLjQgNS4zLTQuNSAxMC41LTYgMTUuNUMxNS4zIDc1LjYgNyA2OS42IDcgNjR6bTI4LjUgNDkuM2MtNC4xLTIuNC01LjUtOS44LTMuOC0yMC4zLjMtMi4xLjgtNC4zIDEuNC02LjYgNS4yIDEuMiAxMC43IDIgMTYuNSAyLjUgMy40IDQuOCA2LjkgOS4xIDEwLjQgMTMtNy40IDcuMy0xNC45IDEyLjMtMjEgMTIuMy0xLjMgMC0yLjUtLjMtMy41LS45ek05Ni4zIDkzYzEuNyAxMC41LjMgMTcuOS0zLjggMjAuMy0xIC42LTIuMi45LTMuNS45LTYgMC0xMy41LTQuOS0yMS0xMi4zIDMuNS0zLjggNy04LjIgMTAuNC0xMyA1LjgtLjUgMTEuMy0xLjQgMTYuNS0yLjUuNiAyLjMgMSA0LjUgMS40IDYuNnptOS0xNS42Yy0yIC44LTQuMiAxLjUtNi40IDIuMS0xLjYtNS0zLjYtMTAuMy02LTE1LjYgMi40LTUuMyA0LjUtMTAuNSA2LTE1LjUgMTMuOCA0IDIyLjEgMTAgMjIuMSAxNS42IDAgNC43LTUuOCA5LjctMTUuNyAxMy40eiIvPjwvZz48L3N2Zz4=" style="width:23px;height:23px" alt="react"></div>
+        <div>
+          <div class="n">관리 콘솔 (브라우저)</div>
+          <div class="d">앱 · 릴리스 조회와 삭제<br>JWT 로그인</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M6.8 9.5 10 12.2l-3.2 2.7M12.6 15.2h4.6"/></svg></div>
+        <div>
+          <div class="n">개발 머신</div>
+          <div class="d"><span class="mono">otto-publish</span> 한 줄로<br>빌드부터 업로드까지</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lane" style="margin-top:0">
+    <div></div>
+    <div class="arrows" style="grid-template-columns:1.25fr 1fr 1fr">
+      <div class="a"><span class="lbl">GET /latest</span></div>
+      <div class="a"></div>
+      <div class="a"><span class="lbl">POST /publish</span></div>
+    </div>
+  </div>
+
+  <!-- 리버스 프록시 -->
+  <div class="lane">
+    <div class="lane-label">
+      <div class="t">리버스 프록시</div>
+      <div class="s">모든 요청의 진입점</div>
+    </div>
+    <div class="proxy">
+      <div class="ic"><svg viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M11.094.47c-.842 0-1.696.092-2.552.288a11.37 11.37 0 0 0-4.87 2.423 10.632 10.632 0 0 0-2.36 2.826A10.132 10.132 0 0 0 .305 8.582c-.398 1.62-.4 3.336-.043 5.048.085.405.183.809.31 1.212a11.85 11.85 0 0 0 1.662 3.729 3.273 3.273 0 0 0-.086.427 3.323 3.323 0 0 0 2.848 3.71 3.279 3.279 0 0 0 1.947-.346c1.045.51 2.17.864 3.339 1.04a11.66 11.66 0 0 0 4.285-.155 11.566 11.566 0 0 0 4.936-2.485 10.643 10.643 0 0 0 2.352-2.894 11.164 11.164 0 0 0 1.356-4.424 11.214 11.214 0 0 0-.498-4.335c.175-.077.338-.175.486-.293a.444.444 89.992 0 0 .001 0c.402-.322.693-.794.777-1.342a2.146 2.146 0 0 0-1.79-2.434 2.115 2.115 0 0 0-1.205.171c-.038-.043-.078-.086-.113-.13a11.693 11.693 0 0 0-3.476-2.93 13.348 13.348 0 0 0-1.76-.81 13.55 13.55 0 0 0-2.06-.613A12.121 12.121 0 0 0 11.093.47Zm.714.328c.345-.004.688.01 1.028.042a9.892 9.892 0 0 1 2.743.639c.984.39 1.89.958 2.707 1.632.803.662 1.502 1.45 2.091 2.328.026.039.048.08.07.12a2.12 2.12 0 0 0-.435 2.646c-.158.114-.97.692-1.634 1.183-.414.308-.733.557-.733.557l.581.68s.296-.276.665-.638c.572-.562 1.229-1.233 1.395-1.403a2.122 2.122 0 0 0 1.907.677 11.229 11.229 0 0 1-.013 4.046 11.41 11.41 0 0 1-1.475 3.897 12.343 12.343 0 0 1-2.079 2.587c-1.19 1.125-2.633 2.022-4.306 2.531a10.826 10.826 0 0 1-3.973.484 11.04 11.04 0 0 1-3.057-.652 3.304 3.304 0 0 0 1.417-2.294 3.275 3.275 0 0 0-.294-1.842c.18-.162.403-.363.656-.6 1.015-.955 2.353-2.303 2.353-2.303l-.47-.599s-1.63.972-2.801 1.728c-.307.198-.573.378-.777.517a3.273 3.273 0 0 0-1.516-.611c-1.507-.198-2.927.672-3.487 2.017a10.323 10.323 0 0 1-.695-1.078A10.92 10.92 0 0 1 .728 14.8a10.35 10.35 0 0 1-.2-1.212c-.164-1.653.103-3.258.629-4.754a12.95 12.95 0 0 1 1.087-2.288c.57-.968 1.248-1.872 2.069-2.656A11.013 11.013 0 0 1 11.808.797Zm-.147 3.257a3.838 3.838 0 0 0-3.82 3.82v2.36h-.94c-.751 0-1.377.625-1.377 1.377v3.8h1.46v-3.718h9.354v6.264H10.02v1.46h6.4c.751 0 1.377-.625 1.377-1.377v-6.43c0-.751-.626-1.377-1.377-1.377h-.94v-2.36a3.838 3.838 0 0 0-3.82-3.819zm0 1.46a2.371 2.371 0 0 1 2.36 2.36v2.36H9.3v-2.36a2.372 2.372 0 0 1 2.36-2.36zm10.141.392a1.253 1.253 0 0 1 1.296 1.434c-.049.319-.217.59-.453.78-.266.213-.61.318-.968.264a1.253 1.253 0 0 1-1.045-1.42 1.255 1.255 0 0 1 1.17-1.058zM5.384 17.425a2.02 2.02 0 0 1 1.917 1.298c.116.3.159.628.114.967a2.015 2.015 0 0 1-2.249 1.728 2.016 2.016 0 0 1-1.727-2.25 2.017 2.017 0 0 1 1.945-1.743z" fill="#ffffff"/></svg></div>
+      <div>
+        <div class="pn">Caddy</div>
+        <div class="pd">단일 도메인에서 API와 관리 콘솔을 합쳐 서빙 · 자동 HTTPS 인증서 발급</div>
+      </div>
+      <div class="split">
+        <span>/api/* → backend</span>
+        <span>/* → frontend</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div></div>
+    <div class="arrows" style="grid-template-columns:1.4fr 1fr">
+      <div class="a"></div>
+      <div class="a"></div>
+    </div>
+  </div>
+
+  <!-- 애플리케이션 -->
+  <div class="lane">
+    <div class="lane-label">
+      <div class="t">애플리케이션</div>
+      <div class="s">컨테이너 2개</div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.4fr 1fr">
+      <div class="card">
+        <div class="ic"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMTYxODFkIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RXhwcmVzczwvdGl0bGU+PHBhdGggZD0iTTEyLjI2MiAxNi42NjZoMS4xNDZsNi45NzUtOS4zMjVIMTkuMjJ6bTkuNzc4IDEuNDQxdi4wMDRsLTQuMzM0LTUuNzA2LS41NTcuNzQgNC44NzMgNi42ODJILjk0NVY0LjE3M2g5LjUwNWw1LjAyNiA2LjcuNTc0LS43NzItNC4zNzQtNS45MjhoLjAwM2wtLjcxOS0uOTQ1SDB2MTcuNTQ0aDI0ek0xMC45MTcgOC43MDVhMy44IDMuOCAwIDAgMC0xLjI5Mi0xLjE4M3EtLjc5Ni0uNDUtMS45MTYtLjQ1Yy0uNzQ2IDAtMS4zNy4xNC0xLjkwNi40MjRhMy43NiAzLjc2IDAgMCAwLTEuMzEgMS4xMiA0LjkgNC45IDAgMCAwLS43NSAxLjU4MSA3LjE3IDcuMTcgMCAwIDAgMCAzLjY5NmMuMTQ4LjU2Ny40MDIgMS4xMDEuNzUgMS41NzNhMy41IDMuNSAwIDAgMCAxLjMxIDEuMDY2cS44MDMuMzkgMS45MDYuMzg5IDEuNzcgMCAyLjczOS0uODY4Ljk2Ni0uODY3IDEuMzI4LTIuNDU3aC0xLjEzOXEtLjI3MSAxLjA4NC0uOTc3IDEuNzM0LS43MDQuNjUxLTEuOTUyLjY1LS44MTIgMC0xLjM5Mi0uMzQyYTMuMSAzLjEgMCAwIDEtLjk1Ny0uODY5IDMuNSAzLjUgMCAwIDEtLjU1MS0xLjE4MiA1IDUgMCAwIDEtLjE3LTEuMTMzIDkgOSAwIDAgMC0uMDE1LS4yODYgNC41IDQuNSAwIDAgMSAuMDE1LS44MjljLjA0Ny0uNDE4LjE0Ny0uODMuMjk2LTEuMjIzQTMuNyAzLjcgMCAwIDEgNS41NCA5LjA1YTIuOSAyLjkgMCAwIDEgLjkyMi0uNzQycS41NDEtLjI4IDEuMjQ2LS4yOGMuNDcgMCAuODY5LjA5MyAxLjIzLjI4cS41NDEuMjgxLjkyMi43NDIuMzc5LjQ2MS41ODcgMS4wNTd0LjIyNSAxLjI0Nkg1LjYyNWwuMDA0Ljk1N2g2LjE4MmE3LjMgNy4zIDAgMCAwLS4xOC0xLjkyNCA0LjkgNC45IDAgMCAwLS43MTUtMS42OHoiLz48L3N2Zz4=" style="width:23px;height:23px" alt="express"></div>
+        <div>
+          <div class="n">otto-backend <span class="mono" style="color:var(--faint)">Express 5 · Sequelize</span></div>
+          <div class="d"><b>APK를 직접 파싱</b>해 packageId · versionCode · 아이콘을 꺼냅니다.<br>처음 보는 packageId면 앱이 <b>자동 등록</b>되고, 다운로드는 <b>시간제한 서명 URL</b>로 내보냅니다.</div>
+          <div class="tags"><span class="tag on">X-App-Key · 앱용</span><span class="tag on">X-Publish-Token · 발행</span><span class="tag on">JWT · 관리</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ic"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSI2IiB4Mj0iMjM1IiB5MT0iMzMiIHkyPSIzNDQiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAuOTM3KSBzY2FsZSguMzEyMikiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0MWQxZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiZDM0ZmUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9IjE5NC42NTEiIHgyPSIyMzYuMDc2IiB5MT0iOC44MTgiIHkyPSIyOTIuOTg5IiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDAgLjkzNykgc2NhbGUoLjMxMjIpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlYTgzIi8+PHN0b3Agb2Zmc2V0PSIuMDgzIiBzdG9wLWNvbG9yPSIjZmZkZDM1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZhODAwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHBhdGggZmlsbD0idXJsKCNhKSIgZD0iTTEyNC43NjYgMTkuNTIgNjcuMzI0IDEyMi4yMzhjLTEuMTg3IDIuMTIxLTQuMjM0IDIuMTMzLTUuNDM3LjAyNEwzLjMwNSAxOS41MzJjLTEuMzEzLTIuMzAyLjY1Mi01LjA4NyAzLjI2MS00LjYyMkw2NC4wNyAyNS4xODdhMy4wOSAzLjA5IDAgMCAwIDEuMTEgMGw1Ni4zLTEwLjI2MWMyLjU5OC0uNDczIDQuNTc1IDIuMjg5IDMuMjg2IDQuNTk0Wm0wIDAiLz48cGF0aCBmaWxsPSJ1cmwoI2IpIiBkPSJNOTEuNDYgMS40MyA0OC45NTQgOS43NThhMS41NiAxLjU2IDAgMCAwLTEuMjU4IDEuNDM3bC0yLjYxNyA0NC4xNjhhMS41NjMgMS41NjMgMCAwIDAgMS45MSAxLjYxNGwxMS44MzYtMi43MzVhMS41NjIgMS41NjIgMCAwIDEgMS44OCAxLjgzNmwtMy41MTcgMTcuMjE5YTEuNTYyIDEuNTYyIDAgMCAwIDEuOTg1IDEuODA1bDcuMzA4LTIuMjIzYzEuMTMzLS4zNDQgMi4yMjMuNjUyIDEuOTg1IDEuODEybC01LjU5IDI3LjA0N2MtLjM0OCAxLjY5MiAxLjkwMiAyLjYxNCAyLjg0IDEuMTY0bC42MjUtLjk2OCAzNC42NC02OS4xM2MuNTgyLTEuMTYtLjQyMS0yLjQ4LTEuNjktMi4yMzRsLTEyLjE4NSAyLjM1MmExLjU1OCAxLjU1OCAwIDAgMS0xLjc5My0xLjk2NWw3Ljk1LTI3LjU2MkExLjU2IDEuNTYgMCAwIDAgOTEuNDYgMS40M1ptMCAwIi8+PC9zdmc+Cg==" style="width:23px;height:23px" alt="vite"></div>
+        <div>
+          <div class="n">otto-frontend</div>
+          <div class="d">React 19 + Vite + Tailwind<br>정적 빌드를 <span class="mono">serve</span>가 서빙</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 두 저장소 모두 백엔드에서만 접근한다(프론트엔드는 저장소를 직접 보지 않음).
+       그래서 백엔드 중심에서 내려와 좌우로 갈라지는 버스 형태로 그린다. -->
+  <div class="lane">
+    <div></div>
+    <!-- viewBox 폭 972 = 우측 칼럼 실폭(1240 - 좌우패딩 88 - 라벨 158 - gap 22).
+         카드 중심: 백엔드 279.4 (1.4fr/2.4fr), 데이터 카드 239.5 / 732.5 (1fr/1fr, gap 14). -->
+    <div class="bus">
+      <svg viewBox="0 0 972 58" style="width:100%;height:58px">
+        <g stroke="#d2d6dd" stroke-width="1.5" fill="none">
+          <path d="M279.4 0 V20 M239.5 20 H732.5 M239.5 20 V42 M732.5 20 V42"/>
+        </g>
+        <g fill="#d2d6dd">
+          <path d="M234.5 41 h10 l-5 8 z"/>
+          <path d="M727.5 41 h10 l-5 8 z"/>
+        </g>
+      </svg>
+      <span class="bus-lbl" style="left:24.6%">메타데이터</span>
+      <span class="bus-lbl" style="left:75.4%">APK · 아이콘</span>
+    </div>
+  </div>
+
+  <!-- 데이터 계층 -->
+  <div class="lane">
+    <div class="lane-label">
+      <div class="t">데이터 계층</div>
+      <div class="s">저장소</div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="card">
+        <div class="ic"><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDAzNTQ1IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsPSIjMDAzNTQ1IiBkPSJNMTI3LjQwMyAyMi43NjdhMS44MjQgMS44MjQgMCAwIDAtMS4yNC0uNDE0Yy0xLjIzNiAwLTIuODMzLjgzOC0zLjY5MyAxLjI4N2wtLjM0LjE3NWExMS43MjEgMTEuNzIxIDAgMCAxLTQuNjEyIDEuMTYgNjQuNzU2IDY0Ljc1NiAwIDAgMC00Ljg5Ni4zNGMtMTAuOTEgMS4xMjEtMTUuNzc3IDkuNDg0LTIwLjQ2NCAxNy41Ny0yLjU1MiA0LjM5OS01LjE4OCA4Ljk2OS04LjgwMiAxMi40Ni0uNzQ3LjcyNC0xLjU0MSAxLjQtMi4zNzggMi4wMi0zLjc0IDIuNzgtOC40MzUgNC43NjUtMTIuMDg4IDYuMTctMy41MTggMS4zNDUtNy4zNTkgMi41NTMtMTEuMDY2IDMuNzIyLTMuNCAxLjA3LTYuNjA5IDIuMDgyLTkuNTYgMy4xNzgtMS4xNDQuNDIyLTIuMjk5LjgyMy0zLjQ1OSAxLjIwNS0yLjY4OC44NzItNC42MjYgMS41NC03LjQ1OCAzLjQ5YTQ3Ljk0OSA0Ny45NDkgMCAwIDAtMi45NjMgMi4xODMgMzEuMjU1IDMxLjI1NSAwIDAgMC01LjkxMyA2LjIyNyAzNi43NjcgMzYuNzY3IDAgMCAxLTQuOTY2IDUuOTYxYy0uNTk4LjU4NC0xLjY1OS44NzItMy4yNDguODcyLTEuODYgMC00LjExNS0uMzg0LTYuNTAxLS43OS0yLjQ2Mi0uNDM1LTUuMDA2LS44NS03LjE4OC0uODUtMS43NzEgMC0zLjEzLjI5LTQuMTQxLjg3MyAwIDAtMS43MDguOTk1LTIuNDI3IDIuMjgybC43MDcuMzJhMTQuNDkzIDE0LjQ5MyAwIDAgMSAzLjAyIDIuMTgxIDE1LjE1MyAxNS4xNTMgMCAwIDAgMy4xNDEgMi4yMzRjLjM2NS4xMzQuNjk1LjM0NC45Ny42MTYtLjI5Ni40MzYtLjczNC45OTktMS4xOTMgMS42LTIuNTE3IDMuMjk2LTMuOTg3IDUuMzc3LTMuMTQ1IDYuNTExLjQwNC4yMS44NTUuMzEyIDEuMzEuMjk3IDUuNDkgMCA4LjQ0LTEuNDI2IDEyLjE3LTMuMjMzIDEuMDgyLS41MjIgMi4xODItMS4wNiAzLjQ5MS0xLjYxNSAyLjE4Mi0uOTQ2IDQuNTMxLTIuNDU2IDcuMDIyLTQuMDU0IDMuMjYtMi4xMjQgNi42NjgtNC4zMDYgOS45NzYtNS4zNThhMjcuMTg4IDI3LjE4OCAwIDAgMSA4LjM5MS0xLjE3OWMzLjQ5MiAwIDcuMTY3LjQ2NiAxMC43MS45MiAyLjY0MS4zNDIgNS4zNzcuNjkgOC4wNi44NTJhNTAuMjcgNTAuMjcgMCAwIDAgMi45NDYuMDkyIDM0LjEyNyAzNC4xMjcgMCAwIDAgMy43NTctLjE5NmwuMy0uMTA1YzEuODgzLTEuMTU4IDIuNzY1LTMuNjQgMy42MTgtNi4wNC41NTEtMS41NDYgMS4wMTQtMi45MzMgMS43NDctMy44MTQuMDQzLS4wNDMuMDktLjA4Mi4xNC0uMTE3YS4xNzUuMTc1IDAgMCAxIC4yMTMuMDM0di4wN2MtLjQzNSA5LjM4Ny00LjIxNSAxNS4zNDgtOC4wMzggMjAuNjQ2bC0yLjU1MiAyLjczNnMzLjU3MyAwIDUuNjA3LS43ODZjNy40Mi0yLjIxNyAxMy4wMTgtNy4xMDQgMTcuMDkzLTE0Ljg5OWE2My41ODMgNjMuNTgzIDAgMCAwIDIuNjkzLTYuMTVjLjA3LS4xNzIuNzEyLS40OTYuNjUuNDA3LS4wMjEuMjY3LS4wNC41NjMtLjA2MS44NzQgMCAuMTgyIDAgLjM3LS4wMzUuNTU4LS4xMDQgMS4zMS0uNDE0IDQuMDc2LS40MTQgNC4wNzZsMi4yOS0xLjIyN2M1LjUyNS0zLjQ5IDkuNzg0LTEwLjUzMyAxMy4wMTUtMjEuNDkxIDEuMzQ0LTQuNTY2IDIuMzMtOS4xIDMuMTk3LTEzLjA5MyAxLjAzOS00LjgwMSAxLjkzNS04LjkxNSAyLjk2LTEwLjUxMiAxLjYxLTIuNTA2IDQuMDY3LTQuMiA2LjQ0NS01Ljg0NC4zMjMtLjIyMi42NS0uNDM3Ljk3LS42NzMgMi45ODgtMi4wOTggNS45Ni00LjUyIDYuNjE2LTkuMDM3di0uMWMuNDc0LTMuMzcuMDczLTQuMjI4LS4zODQtNC42MjF6Ii8+PC9zdmc+Cg==" style="width:23px;height:23px" alt="mariadb"></div>
+        <div>
+          <div class="n">MariaDB</div>
+          <div class="d">앱 목록과 릴리스 이력<br><span class="mono">apps</span> · <span class="mono">releases</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M21 8v8a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></div>
+        <div>
+          <div class="n">오브젝트 스토리지 <span class="mono" style="color:var(--faint)">S3 호환</span></div>
+          <div class="d">APK 원본과 추출된 아이콘<br>RustFS · MinIO 등 무엇이든</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 흐름 -->
+  <div class="flow">
+    <div class="flow-h">
+      <div class="t">발행부터 설치까지</div>
+      <div class="s">개발 머신에서 명령 한 줄 → 폰에서 앱을 켜면 끝</div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <div class="st">빌드 &amp; 업로드</div>
+        <div class="sd"><span class="mono">otto-publish</span>가 빌드번호를 올리고 arm64 APK를 전송</div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div class="st">APK 해석</div>
+        <div class="sd">서버가 packageId · 버전 · 아이콘을 꺼내 앱을 찾거나 새로 등록</div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div class="st">저장</div>
+        <div class="sd">APK는 스토리지에, 릴리스 기록은 DB에</div>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <div class="st">확인</div>
+        <div class="sd">앱이 켜질 때 자기 버전을 질의 · 최신이면 <span class="mono">204</span></div>
+      </div>
+      <div class="step">
+        <div class="num">5</div>
+        <div class="st">내려받기</div>
+        <div class="sd">새 버전이면 매니페스트와 서명 URL을 받아 다운로드</div>
+      </div>
+      <div class="step">
+        <div class="num">6</div>
+        <div class="st">검증 후 설치</div>
+        <div class="sd"><span class="mono">sha256</span>을 대조하고 시스템 인스톨러로 덮어쓰기</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="k">주의</span>
+    <div>OTA 덮어쓰기 설치는 기존 설치본과 <b>같은 키로 서명</b>되어야 합니다. 서명이 다르면 삭제 후 재설치가 필요하고 앱 데이터가 사라집니다.</div>
+  </div>
+
+</div>
+</body>
+</html>

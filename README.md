@@ -14,6 +14,10 @@ Otto :  otto-publish "변경사항"  →  폰에서 앱을 켜면 업데이트 �
 
 ---
 
+## 시스템 구조
+
+![Otto 시스템 구조도](docs/images/architecture.png)
+
 ## 구성
 
 | 경로 | 내용 |
